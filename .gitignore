@@ -1,0 +1,11 @@
+node_modules/
+.env*
+!.env.example
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Local agent settings and notes
+.claude/settings.local.json
+CLAUDE.local.md
+.memory/
