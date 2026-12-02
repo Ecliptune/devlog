@@ -9,3 +9,9 @@ Thumbs.db
 .claude/settings.local.json
 CLAUDE.local.md
 .memory/
+
+# Build output
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
