@@ -43,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           본문으로 건너뛰기
         </a>
         <SiteHeader />
-        <main id="main-content" className="page" tabIndex={-1}>
+        <main id="main-content" className="page container" tabIndex={-1}>
           {children}
         </main>
         <SiteFooter />

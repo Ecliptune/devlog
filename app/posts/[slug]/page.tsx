@@ -79,23 +79,28 @@ export default async function PostPage({ params }: { params: Params }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: articleJsonLd(post, tagLabels) }}
       />
+      <Link href="/" className="back-link">
+        <span aria-hidden="true">←</span> 글 목록
+      </Link>
       <header className="post-header">
-        <Link href="/" className="back-link">
-          <span aria-hidden="true">←</span> 글 목록
-        </Link>
-        <p className="post-meta">
-          <time dateTime={post.date}>{formatDate(post.date)}</time>
-          <span>읽는 데 {post.readingMinutes}분</span>
-          {post.updated && (
-            <span>
-              <time dateTime={post.updated}>{formatDate(post.updated)}</time> 수정
-            </span>
-          )}
-          {post.draft && <span className="draft-badge">초안</span>}
-        </p>
-        <h1>{post.title}</h1>
-        <p className="post-lead">{post.summary}</p>
-        <PostTags tags={post.tags} tagMap={tagMap} className="post-tags" />
+        <div className="post-heading">
+          <h1 className="headline">{post.title}</h1>
+          <p className="headline headline-sub">{post.summary}</p>
+        </div>
+        {/* 넓은 화면에서는 제목 왼쪽 칸에 선다 */}
+        <div className="post-info">
+          <p className="post-meta">
+            <time dateTime={post.date}>{formatDate(post.date)}</time>
+            <span>읽는 데 {post.readingMinutes}분</span>
+            {post.updated && (
+              <span>
+                <time dateTime={post.updated}>{formatDate(post.updated)}</time> 수정
+              </span>
+            )}
+            {post.draft && <span className="draft-badge">초안</span>}
+          </p>
+          <PostTags tags={post.tags} tagMap={tagMap} className="post-tags" />
+        </div>
       </header>
 
       <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />

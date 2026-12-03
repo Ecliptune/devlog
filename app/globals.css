@@ -10,20 +10,24 @@
   --line: #1f2739;
   --accent: #d9b36c;
   --accent-strong: #e6c987;
+  --header-h: 56px;
   --font-body: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
     "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "D2Coding",
-    "Liberation Mono", monospace;
+  --hairline: rgba(233, 235, 243, 0.1);
+  --hairline-strong: rgba(233, 235, 243, 0.16);
+  --content-max: 1296px;
+  /* 창이 넓어질수록 커지기만 한다 — 1440 이상에서 72/48 */
+  --page-pad: clamp(24px, 5vw, 72px);
+  --col-gap: clamp(24px, 3.333vw, 48px);
+  /* 앵커 이동이 헤더(56px) 아래 20px에서 멈춘다 */
+  --anchor-offset: 76px;
 
   /* devlog 전용 */
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "D2Coding",
+    "Liberation Mono", monospace;
   --code-bg: #0b101b;
+  /* 본문 한 줄 폭 */
   --measure: 720px;
-  --track-head: -0.02em;
-}
-
-/* 한글 음절 블록은 이미 조밀해 음수 자간이 붙으면 ㅇ·ㅎ의 속공간이 뭉친다 */
-:lang(ko) {
-  --track-head: -0.005em;
 }
 
 * {
@@ -32,8 +36,7 @@
 
 html {
   background: var(--bg);
-  /* 고정 헤더(약 55px) 아래로 앵커 대상이 보이도록 */
-  scroll-padding-top: 80px;
+  scroll-padding-top: var(--anchor-offset);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -65,8 +68,9 @@ body::before {
   pointer-events: none;
   background-image:
     radial-gradient(1100px 700px at 78% -10%, rgba(64, 84, 158, 0.16), transparent 60%),
-    radial-gradient(900px 620px at 8% 30%, rgba(103, 78, 158, 0.09), transparent 62%),
-    radial-gradient(760px 520px at 70% 85%, rgba(217, 179, 108, 0.04), transparent 65%);
+    radial-gradient(900px 620px at 12% 32%, rgba(103, 78, 158, 0.11), transparent 62%),
+    radial-gradient(760px 520px at 62% 78%, rgba(217, 179, 108, 0.05), transparent 65%),
+    radial-gradient(1200px 900px at 50% 45%, rgba(20, 28, 52, 0.5), transparent 70%);
 }
 
 h1,
@@ -76,7 +80,7 @@ h4,
 h5,
 h6 {
   line-height: 1.3;
-  letter-spacing: var(--track-head);
+  letter-spacing: -0.02em;
   margin: 0;
   /* keep-all이 없으면 브라우저가 한글을 음절 단위로 끊는다.
      break-word는 긴 라틴 단어·URL이 좁은 컬럼을 밀어내지 않게 한다. */
@@ -103,6 +107,7 @@ ol {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+  border-radius: 2px;
 }
 
 ::selection {
@@ -110,6 +115,7 @@ ol {
   color: var(--ink);
 }
 
+/* 각주 목록의 "각주" 제목(remark-gfm이 붙인다)처럼 화면 낭독기에만 읽히는 글 */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -155,15 +161,6 @@ ol {
   }
 }
 
-.eyebrow {
-  font-family: var(--font-display), var(--font-body);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
 /* ── Header ─────────────────────────────────────────────────────── */
 .site-header {
   position: sticky;
@@ -177,12 +174,13 @@ ol {
 }
 
 .header-inner {
-  max-width: 1080px;
+  max-width: calc(var(--content-max) + 2 * var(--page-pad));
+  height: calc(var(--header-h) - 1px);
   margin: 0 auto;
-  padding: 14px 24px;
+  padding: 0 var(--page-pad);
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 28px;
 }
 
 .brand {
@@ -212,7 +210,7 @@ ol {
   letter-spacing: 0.04em;
   color: var(--accent);
   padding-left: 10px;
-  border-left: 1px solid var(--line);
+  border-left: 1px solid var(--hairline-strong);
 }
 
 .site-nav {
@@ -221,6 +219,7 @@ ol {
   margin-left: auto;
   font-size: 14px;
   color: var(--muted);
+  word-break: keep-all;
 }
 
 .site-nav a:hover {
@@ -237,8 +236,8 @@ ol {
     gap: 16px;
   }
 
-  /* 좁은 화면에서는 글자만 숨기고 링크 이름("Ecliptune Devlog")에는 남긴다 */
-  .brand-name {
+  /* 좁은 화면에서는 헤더 글자만 숨기고 링크 이름("Ecliptune Devlog")에는 남긴다 */
+  .site-header .brand-name {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -247,282 +246,62 @@ ol {
     white-space: nowrap;
   }
 
-  .brand-sub {
+  .site-header .brand-sub {
     padding-left: 0;
     border-left: 0;
   }
 }
 
-/* ── Page shell ─────────────────────────────────────────────────── */
+/* ── Page grid ──────────────────────────────────────────────────────
+   소개 사이트와 같은 12컬럼 그리드(1440에서 1296px, 좌우 72px). 헤더·본문·푸터가 같은 왼쪽 선에 선다. */
+.container {
+  width: 100%;
+  max-width: calc(var(--content-max) + 2 * var(--page-pad));
+  margin-inline: auto;
+  padding-inline: var(--page-pad);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+}
+
+/* 기본은 전폭 — 컬럼 배치는 화면 폭별 블록에서만 한다 */
+.container > * {
+  grid-column: 1 / -1;
+}
+
 .page {
   flex: 1;
-  width: 100%;
-  max-width: calc(var(--measure) + 48px);
-  margin: 0 auto;
-  padding: 72px 24px 112px;
+  align-content: start;
+  padding-block: 88px 112px;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .page:focus {
   outline: none;
 }
 
-.page-head h1 {
-  margin-top: 12px;
-  font-size: clamp(32px, 6vw, 44px);
-  font-weight: 800;
-}
-
-.page-lead {
-  margin-top: 14px;
-  color: var(--muted);
-  font-size: 17px;
-  word-break: keep-all;
-}
-
-/* ── Tag nav ────────────────────────────────────────────────────── */
-.tag-nav {
-  margin-top: 36px;
-}
-
-.tag-nav ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  list-style: none;
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 13px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--ink-soft);
-  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
-}
-
-.chip:hover {
-  border-color: #2e3850;
-  color: var(--ink);
-}
-
-.chip[aria-current="page"] {
-  border-color: rgba(217, 179, 108, 0.55);
-  background: rgba(217, 179, 108, 0.08);
-  color: var(--accent-strong);
-}
-
-.chip-count {
-  font-family: var(--font-display), var(--font-body);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: var(--faint);
-}
-
-.chip[aria-current="page"] .chip-count {
-  color: var(--accent);
-}
-
-/* 고대비 모드에서는 색이 모두 시스템 색으로 바뀌므로 굵기와 테두리로 현재 태그를 구분한다 */
-@media (forced-colors: active) {
-  .chip[aria-current="page"] {
-    outline: 2px solid Highlight;
-    outline-offset: -1px;
-    font-weight: 700;
-  }
-}
-
-/* ── Post list (연도별 행) ─────────────────────────────────────── */
-.post-list {
-  margin-top: 56px;
-}
-
-.year-group + .year-group {
-  margin-top: 48px;
-}
-
-.year-label {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  font-family: var(--font-display), var(--font-body);
-  font-size: 13px;
+/* 같은 크기의 두 톤 제목 — 제목은 밝게, 설명은 흐리게 */
+.headline {
+  font-size: 32px;
   font-weight: 500;
-  letter-spacing: 0.18em;
-  color: var(--faint);
-}
-
-.year-label::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--line);
-}
-
-.post-rows {
-  list-style: none;
-  margin-top: 8px;
-}
-
-.post-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: 64px 1fr;
-  gap: 20px;
-  margin: 0 -18px;
-  padding: 22px 18px;
-  border-radius: 14px;
-  transition: background-color 0.2s ease;
-}
-
-.post-row + .post-row::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 18px;
-  right: 18px;
-  height: 1px;
-  background: rgba(31, 39, 57, 0.7);
-}
-
-.post-row:hover {
-  background: rgba(233, 235, 243, 0.03);
-}
-
-.row-date {
-  padding-top: 3px;
-  font-family: var(--font-display), var(--font-body);
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
-  color: var(--faint);
-}
-
-.row-title {
-  font-size: 20px;
-  font-weight: 700;
+  line-height: 1.38;
+  letter-spacing: -0.02em;
   color: var(--ink);
+  text-wrap: balance;
 }
 
-.row-link {
-  transition: color 0.15s ease;
-}
-
-/* 행 전체를 클릭 영역으로 — 태그 링크는 그 위에 올린다 */
-.row-link::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 14px;
-}
-
-.post-row:hover .row-link {
-  color: var(--accent-strong);
-}
-
-.row-link:focus-visible {
-  outline: none;
-}
-
-.row-link:focus-visible::after {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.row-summary {
-  margin-top: 6px;
-  color: var(--muted);
-  font-size: 15.5px;
-  line-height: 1.7;
-  word-break: keep-all;
-  overflow-wrap: break-word;
-}
-
-.row-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 14px;
-  margin-top: 10px;
-  font-size: 13.5px;
-  color: var(--faint);
-}
-
-.row-tags,
-.post-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  list-style: none;
-}
-
-/* 행 전체가 글 링크라서 태그 링크를 줄 높이만큼의 상자로 만들어 24px 이상 누를 수 있게 한다 (모양은 그대로).
-   위아래로 1px만 내밀어 두 줄로 감겨도 줄 사이(4px)에서 겹치지 않는다 */
-.row-tags a {
-  position: relative;
-  z-index: 1;
-  display: inline-block;
-  padding: 1px 2px;
-  margin: -1px -2px;
-  color: var(--faint);
-  transition: color 0.15s ease;
-}
-
-.row-tags a:hover {
-  color: var(--accent);
-}
-
-.draft-badge {
-  display: inline-block;
-  margin-left: 10px;
-  padding: 1px 8px;
-  border: 1px dashed rgba(217, 179, 108, 0.6);
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0;
-  vertical-align: 3px;
-  color: var(--accent);
-}
-
-.post-meta .draft-badge {
-  margin-left: 0;
-  vertical-align: 0;
-}
-
-.empty {
-  margin-top: 56px;
+.headline-sub {
   color: var(--muted);
 }
 
-@media (max-width: 560px) {
-  .post-row {
-    grid-template-columns: 1fr;
-    gap: 4px;
-    margin: 0 -14px;
-    padding: 20px 14px;
-  }
-
-  .post-row + .post-row::before {
-    left: 14px;
-    right: 14px;
-  }
-
-  .row-date {
-    padding-top: 0;
-    font-size: 13px;
-  }
-
-  .row-title {
-    font-size: 18.5px;
-  }
+.page-head {
+  max-width: 880px;
+  margin-bottom: 64px;
 }
 
-/* ── Post ───────────────────────────────────────────────────────── */
 .back-link {
+  justify-self: start;
   display: inline-flex;
   gap: 6px;
   color: var(--muted);
@@ -534,22 +313,136 @@ ol {
   color: var(--ink);
 }
 
-.post-header {
-  padding-bottom: 36px;
-  border-bottom: 1px solid var(--line);
+/* ── Tag nav ────────────────────────────────────────────────────── */
+.tag-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  list-style: none;
 }
 
+/* 위아래 여백으로 누를 수 있는 높이를 32px로 맞춘다 */
+.tag-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding-block: 4px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--muted);
+  transition: color 0.15s ease;
+}
+
+.tag-link:hover {
+  color: var(--ink);
+}
+
+/* 색만으로 구분하지 않도록 밑줄도 긋는다 — 고대비 모드에서도 밑줄은 남는다 */
+.tag-link[aria-current="page"] {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: max(1px, 0.06em);
+  text-underline-offset: 0.3em;
+}
+
+.tag-count {
+  font-family: var(--font-display), var(--font-body);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+}
+
+.tag-link[aria-current="page"] .tag-count {
+  color: inherit;
+}
+
+/* ── Post list: 연도 칸 + 행마다 구분선이 있는 목록 ─────────────── */
+.post-list {
+  margin-top: 40px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.year-group {
+  border-top: 1px solid var(--hairline);
+}
+
+.year-label {
+  font-family: var(--font-display), var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+
+.post-rows {
+  list-style: none;
+}
+
+.post-row {
+  position: relative;
+  padding-block: 40px 44px;
+}
+
+.post-row + .post-row {
+  border-top: 1px solid var(--hairline);
+}
+
+.row-title {
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.row-link {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: max(1px, 0.03em);
+  text-underline-offset: 0.16em;
+  transition: text-decoration-color 0.2s ease;
+}
+
+/* 행 전체를 클릭 영역으로 — 태그 링크는 그 위에 올린다 */
+.row-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.post-row:hover .row-link {
+  text-decoration-color: var(--accent);
+}
+
+.row-link:focus-visible {
+  outline: none;
+}
+
+.row-link:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.row-meta,
 .post-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 10px;
-  margin-top: 36px;
-  font-size: 14px;
-  color: var(--faint);
+  gap: 6px 10px;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.row-meta {
+  margin-top: 14px;
 }
 
 /* 구분점은 앞 항목 뒤에 붙여 줄이 바뀌어도 새 줄이 점으로 시작하지 않게 한다. 화면 낭독기는 읽지 않는다. */
+.row-meta > :not(:last-child)::after,
 .post-meta > :not(:last-child)::after {
   content: "·";
   content: "·" / "";
@@ -557,55 +450,109 @@ ol {
   color: #3a4560;
 }
 
+.row-meta time,
 .post-meta time {
   font-family: var(--font-display), var(--font-body);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.03em;
 }
 
-.post-header h1 {
-  margin-top: 12px;
-  font-size: clamp(30px, 5.4vw, 42px);
-  font-weight: 800;
-}
-
-.post-lead {
-  margin-top: 16px;
-  font-size: 18px;
-  line-height: 1.7;
-  color: var(--muted);
-  word-break: keep-all;
-  overflow-wrap: break-word;
-}
-
+.row-tags,
 .post-tags {
-  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  list-style: none;
+}
+
+/* 행 전체가 글 링크라서 태그 링크를 줄 높이(약 21px)보다 큰 상자로 만들어 24px 이상 누를 수 있게 한다 (모양은 그대로).
+   위아래로 2px씩만 내밀어 두 줄로 감겨도 줄 사이(4px)에서 겹치지 않는다 */
+.row-tags a {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  padding: 2px;
+  margin: -2px;
+}
+
+.row-tags a,
+.post-tags a {
+  color: var(--muted);
+  transition: color 0.15s ease;
+}
+
+.row-tags a:hover,
+.post-tags a:hover {
+  color: var(--ink);
+}
+
+.row-summary {
+  margin-top: 18px;
+  max-width: 34em;
+  font-size: 17px;
+  line-height: 1.75;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.draft-badge {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 1px 8px;
+  border: 1px dashed rgba(217, 179, 108, 0.6);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0;
+  vertical-align: 0.4em;
+  color: var(--accent);
+}
+
+.post-meta .draft-badge {
+  margin-left: 0;
+  vertical-align: 0;
+}
+
+.empty {
+  margin-top: 40px;
+  font-size: 17px;
+  color: var(--muted);
+}
+
+/* ── Post ───────────────────────────────────────────────────────── */
+.post > .back-link {
+  margin-bottom: 40px;
+}
+
+.post-header {
+  padding-bottom: 48px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.post-heading {
+  max-width: 880px;
+}
+
+.post-info {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
 }
 
-.post-tags a {
-  display: inline-block;
-  padding: 3px 11px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font-size: 13.5px;
-  color: var(--ink-soft);
-  transition: border-color 0.15s ease, color 0.15s ease;
-}
-
-.post-tags a:hover {
-  border-color: rgba(217, 179, 108, 0.55);
-  color: var(--accent-strong);
+.post-tags {
+  font-size: 14.5px;
+  line-height: 1.45;
 }
 
 /* ── Prose (Markdown 본문) ─────────────────────────────────────── */
 .prose {
-  padding-top: 44px;
+  max-width: var(--measure);
+  padding-top: 48px;
   font-size: 17px;
   line-height: 1.85;
   color: var(--ink-soft);
-  word-break: keep-all;
-  overflow-wrap: break-word;
 }
 
 .prose > * + * {
@@ -620,7 +567,8 @@ ol {
 /* 본문 제목은 ##부터 쓴다 (# 는 빌드가 막는다). 제목과 # 링크를 묶은 .heading-group이 간격을 맡는다. */
 .prose :is(h2, h3, h4, h5, h6) {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .prose h2 {
@@ -693,17 +641,18 @@ ol {
   }
 }
 
+/* 본문 링크는 글자를 밝게 하고 흐린 금색 밑줄로 구분한다. 올리면 밑줄이 진해진다 */
 .prose a:not(.heading-anchor) {
-  color: var(--accent-strong);
+  color: var(--ink);
   text-decoration: underline;
-  text-decoration-color: rgba(217, 179, 108, 0.45);
+  text-decoration-color: rgba(217, 179, 108, 0.5);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.22em;
   transition: text-decoration-color 0.15s ease;
 }
 
 .prose a:not(.heading-anchor):hover {
-  text-decoration-color: var(--accent-strong);
+  text-decoration-color: var(--accent);
 }
 
 .prose strong {
@@ -762,7 +711,7 @@ ol {
   height: 1px;
   margin: 3em 0;
   border: 0;
-  background: var(--line);
+  background: var(--hairline);
 }
 
 .prose code {
@@ -784,7 +733,7 @@ ol {
   margin-right: -4px;
   padding: 18px 20px;
   overflow-x: auto;
-  border: 1px solid var(--line);
+  border: 1px solid var(--hairline);
   border-radius: 12px;
   background: var(--code-bg);
   color: var(--shiki-dark, var(--ink-soft));
@@ -869,7 +818,7 @@ ol {
 .prose th,
 .prose td {
   padding: 10px 14px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--hairline);
   text-align: left;
   vertical-align: top;
 }
@@ -877,7 +826,7 @@ ol {
 .prose th {
   color: var(--ink);
   font-weight: 600;
-  border-bottom-color: #2e3850;
+  border-bottom-color: var(--hairline-strong);
 }
 
 .prose th[align="center"],
@@ -892,7 +841,7 @@ ol {
 
 .prose kbd {
   padding: 0.1em 0.45em;
-  border: 1px solid var(--line);
+  border: 1px solid var(--hairline-strong);
   border-bottom-width: 2px;
   border-radius: 5px;
   font-family: var(--font-mono);
@@ -903,7 +852,7 @@ ol {
 .prose .footnotes {
   margin-top: 3.5em;
   padding-top: 1.4em;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--hairline);
   font-size: 14.5px;
   color: var(--muted);
 }
@@ -912,105 +861,329 @@ ol {
   text-decoration: none;
 }
 
-/* ── Prev / next ────────────────────────────────────────────────── */
+/* ── Prev / next: 박스 없이 위 선만 있는 두 칸 ───────────────────── */
 .post-pager {
+  max-width: var(--measure);
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin-top: 72px;
-  padding-top: 36px;
-  border-top: 1px solid var(--line);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  margin-top: 80px;
 }
 
 .pager-link {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 18px 20px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: linear-gradient(165deg, rgba(30, 38, 60, 0.32), rgba(12, 16, 28, 0.45));
-  transition: border-color 0.2s ease, background-color 0.2s ease;
-}
-
-.pager-link:hover {
-  border-color: #2e3850;
+  gap: 8px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hairline-strong);
 }
 
 .pager-newer {
   grid-column: 2;
+  align-items: flex-end;
   text-align: right;
 }
 
+/* 소개 사이트의 작은 라벨(.micro, 한국어)과 같은 값 */
 .pager-label {
-  font-size: 13px;
-  color: var(--faint);
+  font-family: var(--font-display), var(--font-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  color: var(--muted);
 }
 
 .pager-title {
-  font-size: 15.5px;
-  font-weight: 600;
-  line-height: 1.5;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
   color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: max(1px, 0.03em);
+  text-underline-offset: 0.16em;
+  transition: text-decoration-color 0.2s ease;
+}
+
+.pager-link:hover .pager-title {
+  text-decoration-color: var(--accent);
+}
+
+/* ── 404 ────────────────────────────────────────────────────────── */
+.not-found .page-head {
+  margin-bottom: 32px;
+}
+
+/* ── Footer: 왼쪽 큰 문장 + 링크 컬럼 ─────────────────────────────── */
+.site-footer {
+  padding: 96px 0 40px;
+  border-top: 1px solid var(--hairline);
   word-break: keep-all;
   overflow-wrap: break-word;
 }
 
-.pager-link:hover .pager-title {
-  color: var(--accent-strong);
+.footer-grid {
+  row-gap: 40px;
 }
 
-/* 좁은 화면에서도 화면 순서를 DOM·포커스 순서(이전 → 다음)와 맞춘다 */
-@media (max-width: 560px) {
-  .post-pager {
-    grid-template-columns: 1fr;
-  }
-
-  .pager-newer {
-    grid-column: auto;
-    text-align: left;
-  }
-}
-
-/* ── 404 ────────────────────────────────────────────────────────── */
-.not-found h1 {
-  margin-top: 12px;
-  font-size: clamp(28px, 5vw, 38px);
-  font-weight: 800;
-}
-
-.not-found .back-link {
-  margin-top: 32px;
-}
-
-/* ── Footer ─────────────────────────────────────────────────────── */
-.site-footer {
-  border-top: 1px solid var(--line);
-  padding: 36px 0 48px;
-}
-
-/* 헤더와 같은 상자(최대 1080px 안에 좌우 24px)라 양쪽 글자 끝이 맞는다 */
-.footer-inner {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 0 24px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 24px;
-  align-items: center;
-  justify-content: space-between;
-  color: var(--muted);
-  font-size: 13.5px;
+.footer-statement span {
+  display: block;
 }
 
 .footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  margin: 0;
+  padding: 6px 0 0;
+  list-style: none;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* 아주 좁은 화면이나 글자 간격을 넓힌 설정에서 이메일이 칸을 넘지 않게 */
+.footer-links a {
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+  transition: color 0.15s ease;
 }
 
 .footer-links a:hover {
   color: var(--ink);
+}
+
+.footer-bar {
+  margin-top: clamp(48px, 7vw, 96px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.footer-copy {
+  font-size: 13.5px;
+  color: var(--faint);
+}
+
+/* ── 화면 폭별 컬럼 배치 ─────────────────────────────────────────── */
+@media (width > 720px) {
+  /* 연도는 왼쪽 칸, 글 행은 오른쪽 칸 — 연도가 첫 글 제목과 같은 줄에 선다 */
+  .year-group {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    align-items: baseline;
+  }
+}
+
+@media (width >= 1024px) {
+  .year-label {
+    grid-column: 1 / 3;
+  }
+
+  .post-rows {
+    grid-column: 3 / 13;
+  }
+
+  /* 글 행 칸(10컬럼)을 같은 간격으로 다시 나눠 페이지 그리드 선에 맞춘다 */
+  .post-row {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    align-items: baseline;
+  }
+
+  .row-head {
+    grid-column: 1 / 6;
+  }
+
+  .row-summary {
+    grid-column: 6 / 11;
+    margin-top: 0;
+  }
+
+  /* 글: 왼쪽 세 칸에 날짜·태그, 나머지에 제목과 본문 */
+  .post {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+  }
+
+  .post > * {
+    grid-column: 4 / 13;
+  }
+
+  .post > .back-link {
+    grid-column: 1 / -1;
+  }
+
+  .post > .post-header {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    align-items: baseline;
+  }
+
+  .post-heading {
+    grid-column: 4 / 13;
+    grid-row: 1;
+  }
+
+  .post-info {
+    grid-column: 1 / 4;
+    grid-row: 1;
+    margin-top: 0;
+    gap: 14px;
+  }
+
+  .post-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .post-meta > :not(:last-child)::after {
+    content: none;
+  }
+
+  .container > .footer-statement {
+    grid-column: 1 / 5;
+  }
+
+  .container > .footer-links-site {
+    grid-column: 5 / 9;
+  }
+
+  .container > .footer-links-meta {
+    grid-column: 9 / 13;
+  }
+}
+
+/* 네 컬럼 폭에서도 푸터 문장이 줄마다 한 줄에 들어가게 */
+@media (1024px <= width < 1280px) {
+  .footer-statement {
+    font-size: 28px;
+  }
+}
+
+@media (720px < width < 1024px) {
+  .page {
+    padding-block: 72px 96px;
+  }
+
+  .year-label {
+    grid-column: 1 / 4;
+  }
+
+  .post-rows {
+    grid-column: 4 / 13;
+  }
+
+  .container > .footer-links-site {
+    grid-column: 1 / 7;
+  }
+
+  .container > .footer-links-meta {
+    grid-column: 7 / 13;
+  }
+}
+
+@media (width <= 720px) {
+  /* 12컬럼은 폭이 312px 이상 필요하고 이 폭에선 쓸 일도 없다 — 한 컬럼으로 */
+  .container {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page {
+    padding-block: 64px 80px;
+  }
+
+  .headline {
+    font-size: 25px;
+  }
+
+  .page-head {
+    margin-bottom: 44px;
+  }
+
+  .year-label {
+    padding-top: 28px;
+  }
+
+  .post-row {
+    padding-block: 28px 32px;
+  }
+
+  .row-title {
+    font-size: 23px;
+  }
+
+  .row-summary {
+    margin-top: 14px;
+    font-size: 16px;
+  }
+
+  .post > .back-link {
+    margin-bottom: 32px;
+  }
+
+  .post-header {
+    padding-bottom: 36px;
+  }
+
+  .prose {
+    padding-top: 36px;
+  }
+
+  /* 좁은 화면에서도 화면 순서를 DOM·포커스 순서(이전 → 다음)와 맞춘다 */
+  .post-pager {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 40px;
+    margin-top: 64px;
+  }
+
+  .pager-newer {
+    grid-column: auto;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .pager-title {
+    font-size: 19px;
+  }
+
+  .site-footer {
+    padding-top: 72px;
+  }
+
+  /* 링크 두 묶음은 나란히 */
+  .container.footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .container > .footer-links-site {
+    grid-column: 1;
+  }
+
+  .container > .footer-links-meta {
+    grid-column: 2;
+  }
+}
+
+/* 푸터 이메일(16px 약 144px)이 반 칸에 안 들어가는 폭에선 링크 묶음을 세로로 */
+@media (width < 360px) {
+  .container.footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .container > .footer-links-meta {
+    grid-column: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

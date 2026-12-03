@@ -13,21 +13,21 @@ export default function TagNav({
 }) {
   return (
     <nav className="tag-nav" aria-label="태그로 글 고르기">
-      <ul>
+      <ul role="list">
         <li>
-          <Link href="/" className="chip" aria-current={active ? undefined : "page"}>
-            전체<span className="chip-count">{total}</span>
+          <Link href="/" className="tag-link" aria-current={active ? undefined : "page"}>
+            전체<span className="tag-count">{total}</span>
           </Link>
         </li>
         {tags.map((tag) => (
           <li key={tag.slug}>
             <Link
               href={`/tags/${tag.slug}/`}
-              className="chip"
+              className="tag-link"
               aria-current={tag.slug === active ? "page" : undefined}
             >
               {tag.label}
-              <span className="chip-count">{tag.count}</span>
+              <span className="tag-count">{tag.count}</span>
             </Link>
           </li>
         ))}

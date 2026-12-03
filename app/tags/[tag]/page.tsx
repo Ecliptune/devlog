@@ -48,9 +48,8 @@ export default async function TagPage({ params }: { params: Params }) {
   return (
     <>
       <header className="page-head">
-        <p className="eyebrow">Tag</p>
-        <h1>#{tag.label}</h1>
-        <p className="page-lead">
+        <h1 className="headline">#{tag.label}</h1>
+        <p className="headline headline-sub">
           {tag.label} 태그가 달린 글 {tag.posts.length}편
         </p>
       </header>

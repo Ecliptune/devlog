@@ -27,25 +27,23 @@ export default function PostList({
           <h2 id={`year-${year}`} className="year-label">
             {year}
           </h2>
-          <ol className="post-rows">
+          <ol className="post-rows" role="list">
             {yearPosts.map((post) => (
               <li key={post.slug} className="post-row">
-                <time className="row-date" dateTime={post.date}>
-                  {formatMonthDay(post.date)}
-                </time>
-                <div className="row-body">
+                <div className="row-head">
                   <h3 className="row-title">
                     <Link href={`/posts/${post.slug}/`} className="row-link">
                       {post.title}
                     </Link>
                     {post.draft && <span className="draft-badge">초안</span>}
                   </h3>
-                  <p className="row-summary">{post.summary}</p>
                   <div className="row-meta">
+                    <time dateTime={post.date}>{formatMonthDay(post.date)}</time>
                     <span>읽는 데 {post.readingMinutes}분</span>
                     <PostTags tags={post.tags} tagMap={tagMap} className="row-tags" />
                   </div>
                 </div>
+                <p className="row-summary">{post.summary}</p>
               </li>
             ))}
           </ol>

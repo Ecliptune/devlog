@@ -6,7 +6,7 @@
 
 - Next.js (App Router) — 정적 내보내기(`output: 'export'`), 서버 런타임 없음
 - 글은 레포 안의 Markdown(`content/posts/*.md`) — 빌드할 때 unified(remark-gfm) + Shiki로 HTML을 만든다
-- Pretendard Variable(본문) + Space Grotesk(숫자·라틴 표기), 색과 로고는 [소개 사이트](https://about.ecliptune.com)와 같다
+- Pretendard Variable(본문) + Space Grotesk(숫자·라틴 표기). 색·로고와 12컬럼 페이지 그리드, 헤더·푸터의 배치는 [소개 사이트](https://about.ecliptune.com)와 같다
 - Cloudflare Pages — `main` 푸시 시 자동 배포
 
 ## 개발

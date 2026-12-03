@@ -55,6 +55,12 @@ describe("renderMarkdown — headings", () => {
     const html = await renderMarkdown("본문[^1]\n\n[^1]: 각주");
     assert.doesNotMatch(html, /href="#footnote-label"/);
   });
+
+  // app/globals.css의 .sr-only가 이 제목을 화면에서 숨긴다
+  test("marks the footnote heading for screen readers only", async () => {
+    const html = await renderMarkdown("본문[^1]\n\n[^1]: 각주");
+    assert.match(html, /<h2 class="sr-only" id="footnote-label">/);
+  });
 });
 
 describe("renderMarkdown — code", () => {

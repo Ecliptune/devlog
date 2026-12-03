@@ -12,7 +12,7 @@ export default function PostTags({
 }) {
   if (tags.length === 0) return null;
   return (
-    <ul className={className} aria-label="태그">
+    <ul className={className} role="list" aria-label="태그">
       {tags.map((tag) => (
         <li key={tag}>
           <Link href={`/tags/${tag}/`}>#{tagMap.get(tag) ?? tag}</Link>

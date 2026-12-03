@@ -11,9 +11,8 @@ export default function HomePage() {
   return (
     <>
       <header className="page-head">
-        <p className="eyebrow">Devlog</p>
-        <h1>개발 일지</h1>
-        <p className="page-lead">{SITE_DESCRIPTION}</p>
+        <h1 className="headline">개발 일지</h1>
+        <p className="headline headline-sub">{SITE_DESCRIPTION}</p>
       </header>
       <TagNav tags={getTagSummaries()} total={posts.length} />
       <PostList posts={posts} tagMap={getTagMap()} />
