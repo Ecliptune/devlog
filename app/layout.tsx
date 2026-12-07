@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Space_Grotesk } from "next/font/google";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "@/app/globals.css";
+import GalaxyBackground from "@/components/GalaxyBackground";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import { RSS_ALTERNATE } from "@/lib/metadata";
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // data-scroll-behavior: 페이지 이동 때는 부드러운 스크롤을 끄고 본문 안 링크에만 쓴다 (Next 16)
     <html lang="ko" className={spaceGrotesk.variable} data-scroll-behavior="smooth">
       <body>
+        <GalaxyBackground />
         <a className="skip-link" href="#main-content">
           본문으로 건너뛰기
         </a>
