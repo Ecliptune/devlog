@@ -438,7 +438,7 @@ ol {
 }
 
 .row-meta {
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 /* 구분점은 앞 항목 뒤에 붙여 줄이 바뀌어도 새 줄이 점으로 시작하지 않게 한다. 화면 낭독기는 읽지 않는다. */
@@ -486,8 +486,9 @@ ol {
   color: var(--ink);
 }
 
+/* 요약은 제목 바로 아래에 둔다 — 날짜·태그는 그 밑 한 줄 */
 .row-summary {
-  margin-top: 18px;
+  margin-top: 10px;
   max-width: 34em;
   font-size: 17px;
   line-height: 1.75;
@@ -999,23 +1000,6 @@ ol {
     grid-column: 3 / 13;
   }
 
-  /* 글 행 칸(10컬럼)을 같은 간격으로 다시 나눠 페이지 그리드 선에 맞춘다 */
-  .post-row {
-    display: grid;
-    grid-template-columns: repeat(10, minmax(0, 1fr));
-    column-gap: var(--col-gap);
-    align-items: baseline;
-  }
-
-  .row-head {
-    grid-column: 1 / 6;
-  }
-
-  .row-summary {
-    grid-column: 6 / 11;
-    margin-top: 0;
-  }
-
   /* 글: 왼쪽 세 칸에 날짜·태그, 나머지에 제목과 본문 */
   .post {
     display: grid;
@@ -1134,8 +1118,12 @@ ol {
   }
 
   .row-summary {
-    margin-top: 14px;
+    margin-top: 8px;
     font-size: 16px;
+  }
+
+  .row-meta {
+    margin-top: 14px;
   }
 
   .post > .back-link {
