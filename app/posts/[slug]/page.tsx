@@ -85,7 +85,7 @@ export default async function PostPage({ params }: { params: Params }) {
       <header className="post-header">
         <div className="post-heading">
           <h1 className="headline">{post.title}</h1>
-          <p className="headline headline-sub">{post.summary}</p>
+          <p className="post-summary">{post.summary}</p>
         </div>
         {/* 넓은 화면에서는 제목 왼쪽 칸에 선다 */}
         <div className="post-info">

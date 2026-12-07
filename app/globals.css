@@ -534,6 +534,16 @@ ol {
   max-width: 880px;
 }
 
+/* 글 요약은 제목과 본문 사이 크기로 둔다 — 제목만큼 크면 긴 요약이 제목보다 무겁게 보인다 */
+.post-summary {
+  margin-top: 14px;
+  max-width: 36em;
+  font-size: 19px;
+  line-height: 1.65;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
 .post-info {
   margin-top: 24px;
   display: flex;
@@ -1134,6 +1144,11 @@ ol {
 
   .post-header {
     padding-bottom: 36px;
+  }
+
+  .post-summary {
+    margin-top: 12px;
+    font-size: 17px;
   }
 
   .prose {
