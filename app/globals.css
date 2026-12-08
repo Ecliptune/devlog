@@ -59,9 +59,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* 정적 성운 — 소개 사이트 배경의 그라디언트만 가져온다 (별 캔버스 없음) */
-body::before {
-  content: "";
+/* ── Galaxy background: 성운 그라디언트 + 별 캔버스 (소개 사이트와 같은 배경) ── */
+.galaxy {
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -71,6 +70,20 @@ body::before {
     radial-gradient(900px 620px at 12% 32%, rgba(103, 78, 158, 0.11), transparent 62%),
     radial-gradient(760px 520px at 62% 78%, rgba(217, 179, 108, 0.05), transparent 65%),
     radial-gradient(1200px 900px at 50% 45%, rgba(20, 28, 52, 0.5), transparent 70%);
+}
+
+.galaxy-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* 캔버스는 배경 이미지가 아니라서 인쇄와 강제 색 모드에서도 그대로 남는다 — 장식이므로 뺀다 */
+@media print, (forced-colors: active) {
+  .galaxy {
+    display: none;
+  }
 }
 
 h1,
