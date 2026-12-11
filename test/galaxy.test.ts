@@ -5,6 +5,7 @@ import {
   addShot,
   containsPoint,
   idleTick,
+  isRepeatTap,
   isTap,
   linePad,
   makeShot,
@@ -55,6 +56,14 @@ test("a twinkling star never fades out completely", () => {
     }
   }
   assert.ok(dipped, "the sample includes stars that would dip below the floor");
+});
+
+test("the twinkle amount scales the swing around the base brightness", () => {
+  const star = { nx: 0.5, ny: 0.5, r: 1, base: 0.5, amp: 0.3, phase: Math.PI / 2, speed: 1, gold: false };
+  // phase π/2, time 0 → sin = 1, so the full swing is +amp
+  assert.ok(Math.abs(twinkleAlpha(star, 0) - 0.8) < 1e-9);
+  assert.ok(Math.abs(twinkleAlpha(star, 0, 0.5) - 0.65) < 1e-9);
+  assert.equal(twinkleAlpha(star, 0, 0), 0.5, "no twinkle leaves the base brightness");
 });
 
 test("the first sync fills the sky and a small resize keeps every star", () => {
@@ -120,6 +129,14 @@ test("a press counts as a tap only when it stays in place and ends quickly", () 
   assert.equal(isTap(down, { x: 100, y: 140, time: 1300 }), false);
   // 길게 누르기
   assert.equal(isTap(down, { x: 100, y: 100, time: 1900 }), false);
+});
+
+test("a quick press on the same spot after a tap counts as a repeat", () => {
+  const last = { x: 100, y: 100, time: 1000 };
+  assert.equal(isRepeatTap(null, last), false, "the first tap is not a repeat");
+  assert.equal(isRepeatTap(last, { x: 104, y: 98, time: 1300 }), true);
+  assert.equal(isRepeatTap(last, { x: 100, y: 100, time: 1501 }), false, "too late");
+  assert.equal(isRepeatTap(last, { x: 140, y: 100, time: 1100 }), false, "another spot");
 });
 
 test("the gap between lines is split evenly above and below a line box", () => {
