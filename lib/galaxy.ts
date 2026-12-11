@@ -85,9 +85,10 @@ export function makeStar(rng: Rng): Star {
   };
 }
 
-/** 반짝이는 별의 그 순간 밝기. 진폭이 기본 밝기보다 큰 별도 완전히 꺼지지는 않는다. */
-export function twinkleAlpha(star: Star, time: number): number {
-  return clamp(star.base + Math.sin(time * 0.001 * star.speed + star.phase) * star.amp, 0.05, 1);
+/** 반짝이는 별의 그 순간 밝기. 진폭이 기본 밝기보다 큰 별도 완전히 꺼지지는 않는다.
+    amount는 반짝임 크기 배율 — 별 궤적 연출에서 셔터가 열리기 전에 반짝임을 거둘 때 줄인다. */
+export function twinkleAlpha(star: Star, time: number, amount = 1): number {
+  return clamp(star.base + Math.sin(time * 0.001 * star.speed + star.phase) * star.amp * amount, 0.05, 1);
 }
 
 /** 화면 넓이에 맞는 별 목록을 돌려준다. 넓이가 조금만 바뀌었으면 받은 배열을 그대로 돌려준다. */
@@ -134,6 +135,18 @@ export function isTap(down: Press, up: Press): boolean {
   return (
     up.time - down.time <= TAP_MAX_MS &&
     Math.hypot(up.x - down.x, up.y - down.y) <= TAP_SLOP_PX
+  );
+}
+
+/** 지난 탭을 뗀 뒤 이 안에 같은 자리를 다시 누르면 브라우저가 더블클릭으로 보고 단어를 고를 수 있다 */
+const REPEAT_TAP_MS = 500;
+
+/** 지난 탭(뗀 순간)에 이어 같은 자리를 빠르게 다시 눌렀는가 — 그때 생긴 글 선택은 누른 사람이 고른 것이 아니다 */
+export function isRepeatTap(last: Press | null, down: Press): boolean {
+  return (
+    last !== null &&
+    down.time - last.time <= REPEAT_TAP_MS &&
+    Math.hypot(down.x - last.x, down.y - last.y) <= TAP_SLOP_PX
   );
 }
 

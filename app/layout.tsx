@@ -40,7 +40,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // data-scroll-behavior: 페이지 이동 때는 부드러운 스크롤을 끄고 본문 안 링크에만 쓴다 (Next 16)
     <html lang="ko" className={spaceGrotesk.variable} data-scroll-behavior="smooth">
       <body>
-        <GalaxyBackground />
         <a className="skip-link" href="#main-content">
           본문으로 건너뛰기
         </a>
@@ -49,6 +48,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <SiteFooter />
+        {/* 고정 배경(z-index -1)이라 그려지는 순서와 상관없다. 연출 캡션 글자가 HTML에서 본문보다 앞에 오지 않게 맨 뒤에 둔다 */}
+        <GalaxyBackground />
       </body>
     </html>
   );

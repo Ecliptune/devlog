@@ -86,6 +86,69 @@ body {
   }
 }
 
+/* ── 별 궤적 장노출(30초 안에 빈 공간 10번) — components/starTrail ── */
+/* 하늘을 올려다보는 동안 페이지를 걷어 낸다. 투명도는 매 프레임 요소마다 인라인으로 받고(합성만 하도록
+   will-change), 다 걷히면(hidden) 그리지 않는다 */
+html[data-startrail] :is(.skip-link, .site-header, main, .site-footer) {
+  pointer-events: none;
+  will-change: opacity;
+}
+
+html[data-startrail="hidden"] :is(.skip-link, .site-header, main, .site-footer) {
+  visibility: hidden;
+}
+
+/* 연출 중에 인쇄해도 본문이 나오게 한다 — 걷어 낸 투명도는 인라인이라 !important로 덮는다 */
+@media print {
+  html[data-startrail] :is(.skip-link, .site-header, main, .site-footer) {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+}
+
+/* 사진 캡션 — 화면 왼쪽 아래 */
+.startrail-caption {
+  position: absolute;
+  left: var(--page-pad);
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  /* 궤적 위에서도 읽히게 — 바탕 상자 대신 하늘색 번짐 */
+  text-shadow: 0 0 10px var(--bg), 0 0 2px var(--bg);
+  opacity: 0;
+  visibility: hidden;
+}
+
+.startrail-caption-track {
+  width: 132px;
+  height: 1px;
+  overflow: hidden;
+  background: rgba(233, 235, 243, 0.16);
+}
+
+.startrail-caption-fill {
+  display: block;
+  height: 100%;
+  background: rgba(233, 235, 243, 0.7);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.startrail-caption-label {
+  color: var(--ink-soft);
+}
+
+.startrail-caption-sep {
+  margin-inline: 8px;
+  color: rgba(152, 161, 179, 0.5);
+}
+
 h1,
 h2,
 h3,
